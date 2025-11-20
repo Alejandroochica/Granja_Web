@@ -1,0 +1,31 @@
+# Usa la última imagen de Ubuntu como base
+FROM ubuntu:latest
+
+# Instalación de Apache, PHP, iptables y herramientas necesarias
+RUN apt-get update && \
+    apt-get install -y apache2 php libapache2-mod-php net-tools iptables && \
+    apt-get clean
+
+# Copiar script de entrada (entrypoint) y script de reglas iptables (rutas relativas al contexto)
+COPY P4-alejandrochica-iptables-web/entrypoint.sh /entrypoint.sh
+COPY P4-alejandrochica-iptables-web/alejandrochica-iptables-web.sh /alejandrochica-iptables-web.sh
+
+# Dar permisos de ejecución a los scripts
+RUN chmod +x /entrypoint.sh /alejandrochica-iptables-web.sh
+
+# Habilitar módulo SSL de Apache, sitio SSL por defecto y crear directorio para certificados
+RUN a2enmod ssl && a2ensite default-ssl && mkdir -p /etc/apache2/ssl
+
+# Copiar configuración SSL personalizada (ruta corregida)
+COPY alejandrochica-apache-ssl.conf /etc/apache2/sites-available/alejandrochica-ssl.conf
+
+# Exponer puertos HTTP y HTTPS
+EXPOSE 80
+EXPOSE 443
+
+# Configurar el script de entrada como ENTRYPOINT
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Arrancar Apache en primer plano con CMD
+CMD ["apachectl", "-D", "FOREGROUND"]
+	

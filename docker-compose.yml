@@ -1,0 +1,194 @@
+version: '3.8'
+
+services:
+  web1:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web1
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.2"
+      red_servicios:
+        ipv4_address: "192.168.20.2"
+    ports:
+      - "8081:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web2:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web2
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.3"
+      red_servicios:
+        ipv4_address: "192.168.20.3"
+    ports:
+      - "8082:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web3:
+    build: 
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web3
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.4"
+      red_servicios:
+        ipv4_address: "192.168.20.4"
+    ports:
+      - "8083:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web4:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web4
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.5"
+      red_servicios:
+        ipv4_address: "192.168.20.5"
+    ports:
+      - "8084:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web5:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web5
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.6"
+      red_servicios:
+        ipv4_address: "192.168.20.6"
+    ports:
+      - "8085:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web6:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web6
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.7"
+      red_servicios:
+        ipv4_address: "192.168.20.7"
+    ports:
+      - "8086:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  web7:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web7
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.8"
+      red_servicios:
+        ipv4_address: "192.168.20.8"
+    ports:
+      - "8087:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+      
+  web8:
+    build:
+      context: ./P4-alejandrochica-apache
+      dockerfile: DockerFileApacheP4
+    image: alejandrochica-apache-image:p4
+    container_name: web8
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.9"
+      red_servicios:
+        ipv4_address: "192.168.20.9"
+    ports:
+      - "8088:80"
+    volumes:
+      - ./web_alejandrochica:/var/www/html
+      - ./P4-alejandrochica-certificados:/etc/apache2/ssl
+
+  balanceador-nginx:
+    build:
+      context: ./
+      dockerfile: P4-alejandrochica-nginx/DockerFileNginxP4
+    image: alejandrochica-nginx-image:p4
+    container_name: balanceador-nginx
+    cap_add:
+      - NET_ADMIN
+    networks:
+      red_web:
+        ipv4_address: "192.168.10.50"
+    ports:
+     - "8080:80"
+     - "8090:443"
+    volumes:
+      - ./P4-alejandrochica-nginx/alejandrochica-nginx-ssl.conf:/etc/nginx/nginx.conf
+      - ./P4-alejandrochica-certificados:/etc/nginx/ssl
+    depends_on:
+      - web1
+      - web2
+      - web3
+      - web4
+      - web5
+      - web6
+      - web7
+      - web8
+
+networks:
+  red_web:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "192.168.10.0/24"
+
+  red_servicios:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "192.168.20.0/24"

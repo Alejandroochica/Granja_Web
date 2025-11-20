@@ -1,0 +1,14 @@
+#Indica que es una autoridad cerificadora,por lo que puede firmar otros certificado
+basicConstraints = CA:TRUE,pathlen:0 
+
+#Critical hace que los sitemas que procesan est certificado deben entender y aplicar esta extensión
+#digitalSignature hace que pueda firmar digitalmente otros certificados
+#cRLSign hace que pueda firmar listas de revoación de certificados
+#keyCertSign hace que pueda firmar otros certificados
+keyUsage = critical, digitalSignature, cRLSign, keyCertSign
+
+#Esto sirve para identificar de manera única la clave pública, calculada con un hash
+subjectKeyIdentifier = hash
+
+#Esto hace que se pueda identificar la entidad que ha emitido el certificado, añadiendo la id pública y añadiendo un poco más de información sobre esta
+authorityKeyIdentifier = keyid,issuer

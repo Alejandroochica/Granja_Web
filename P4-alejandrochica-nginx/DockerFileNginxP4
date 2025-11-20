@@ -1,0 +1,25 @@
+#Versión que se nos pide en el guión
+FROM nginx:latest
+
+#Elimina configuraciones por defecto
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Crear directorio para SSL
+RUN mkdir -p /etc/nginx/ssl
+
+# Copiar certificados SSL al contenedor
+COPY P4-alejandrochica-certificados/certificado_alejandrochica.crt /etc/nginx/ssl/certificado_alejandrochica.crt
+COPY P4-alejandrochica-certificados/certificado_alejandrochica.key /etc/nginx/ssl/certificado_alejandrochica.key
+
+# Incluir configuración de Nginx para SSL
+COPY P4-alejandrochica-nginx/alejandrochica-nginx-ssl.conf /etc/nginx/nginx.conf
+
+# Copiar script de reglas iptables y darle permisos
+COPY P4-alejandrochica-nginx/alejandrochica-iptables-balanceador.sh /usr/local/bin/alejandrochica-iptables-balanceador.sh
+RUN chmod +x /usr/local/bin/alejandrochica-iptables-balanceador.sh
+
+# Exponer el puerto HTTPS
+EXPOSE 443
+
+#Ejecución de nginx en primer plano
+CMD ["nginx", "-g", "daemon off;"]

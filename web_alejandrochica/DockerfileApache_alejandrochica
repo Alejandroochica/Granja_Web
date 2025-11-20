@@ -1,0 +1,27 @@
+# Usa la última imagen de Ubuntu como base
+FROM ubuntu:latest
+
+# Instalación de Apache, PHP y herramientas necesarias
+RUN apt-get update && \
+    apt-get install -y apache2 php libapache2-mod-php net-tools && \
+    apt-get clean
+
+# Copiar un archivo de configuración personalizado para Apache
+COPY virtualhost.conf /etc/apache2/sites-available/000-default.conf
+
+# Habilitar el sitio y reiniciar Apache
+RUN a2ensite 000-default && \
+    a2enmod rewrite && \
+    service apache2 restart
+
+# Copiar el archivo de contador de visitas al contenedor
+COPY visit_counter.php /var/www/html/visit_counter.php
+
+# Crear el archivo de texto para el contador
+RUN echo "0" > /var/www/html/contador.txt
+
+# Exponer el puerto 80 para recibir solicitudes
+EXPOSE 80
+
+# Arrancar Apache en primer plano
+CMD ["apachectl", "-D", "FOREGROUND"]
